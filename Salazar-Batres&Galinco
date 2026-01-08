@@ -1,0 +1,98 @@
+# kLa Boxplot Analysis
+
+This repository contains a reproducible R-based analysis to generate boxplots of volumetric mass transfer coefficient (kLa) measurements for different non-Newtonian fluids and power input conditions.
+
+The repository separates raw data from analysis code to ensure transparency, reproducibility, and proper version control.
+
+## Requirements
+- R (version 4.0 or newer)
+- R packages:
+  - ggplot2
+  - readr
+
+## Repository Structure
+
+kla-analysis/
+├── data/
+│   ├── boxplot_fluidos_3w.csv
+│   └── all_power_inputs.csv
+├── R/
+│   └── analysis.R
+├── outputs/
+├── .gitignore
+└── README.md
+
+## Usage
+
+Run the analysis from the repository root directory:
+
+Rscript R/analysis.R
+
+The script generates two figures in the outputs directory:
+- boxplot_kla_by_fluid.png
+- boxplot_kla_by_power.png
+
+## Data Description
+
+boxplot_fluidos_3w.csv  
+Contains kLa measurements grouped by fluid type at a fixed operating condition.
+
+all_power_inputs.csv  
+Contains kLa measurements as a function of fluid type and specific power input.
+
+analysis.R
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(readr)
+})
+
+data_dir <- file.path("data")
+out_dir  <- file.path("outputs")
+
+if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
+
+as_factor_in_order <- function(x) factor(x, levels = unique(x))
+
+df1 <- read_csv(file.path(data_dir, "boxplot_fluidos_3w.csv"), show_col_types = FALSE)
+df1$Fluid <- as_factor_in_order(df1$Fluid)
+
+p1 <- ggplot(df1, aes(x = Fluid, y = kLa)) +
+  geom_boxplot() +
+  coord_cartesian(ylim = c(25, 35)) +
+  labs(x = NULL, y = "kLa (1/h)") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+ggsave(
+  filename = file.path(out_dir, "boxplot_kla_by_fluid.png"),
+  plot = p1,
+  width = 9, height = 4.5, dpi = 300
+)
+
+df2 <- read_csv(file.path(data_dir, "all_power_inputs.csv"), show_col_types = FALSE)
+df2$Fluid <- as_factor_in_order(df2$Fluid)
+
+power_levels <- c("1.5 W/L", "3 W/L", "4 W/L", "5 W/L", "6.7 W/L")
+df2$Power_input <- factor(df2$Power_input, levels = power_levels)
+
+p2 <- ggplot(df2, aes(x = Power_input, y = kLa)) +
+  geom_boxplot() +
+  labs(x = "Power input", y = "kLa (1/h)") +
+  theme_bw()
+
+ggsave(
+  filename = file.path(out_dir, "boxplot_kla_by_power.png"),
+  plot = p2,
+  width = 6.5, height = 4.5, dpi = 300
+)
+
+.gitignore
+
+.Rhistory
+.RData
+.Rproj.user
+outputs/
+.DS_Store
+Thumbs.db
+
